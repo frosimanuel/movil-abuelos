@@ -126,8 +126,14 @@ final class PhoneScreen {
             if (now != null && !text.equals(now.secretFamilyWord)) a.store().setElderField(elderId, "secret_family_word", text);
         }));
         scam.addView(word);
+        scam.addView(Ui.divider(a, 16));
+        scam.addView(Ui.switchRow(a, R.drawable.ic_warning, Ui.DANGER, "Bloquear números de tarjeta",
+                "En las páginas de su móvil", e.blockCardEntry,
+                (b, on) -> a.store().setElderField(elderId, "block_card_entry", on)));
         section(a, page, "Contra estafas", scam, "Si le llama un número que no está en sus contactos, su móvil le"
-                + " recuerda que pida esta palabra. Quien no la sepa, no es de la familia.");
+                + " recuerda que pida esta palabra. Quien no la sepa, no es de la familia."
+                + " El bloqueo de tarjetas borra el número si lo escribe o lo pega en una página."
+                + " Quítalo solo para usar su banco.");
 
         // Apps of the phone -------------------------------------------------------------------
         page.addView(RemoteSection.buildAppsCard(a));

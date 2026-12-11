@@ -68,6 +68,8 @@ son públicas: no pongas en ellas tu correo, tu teléfono ni datos de tu familia
 - Teléfono a pantalla completa con letra gigante; manos libres al contestar.
 - Si llama alguien de la familia marcado como «descolgar solo», lo anuncia en voz alta y descuelga.
 - Bloqueo opcional de números desconocidos y ocultos, con «espera al médico» (3 h sin bloqueo).
+- En las páginas web de su móvil, si escribe o pega un número de tarjeta, se borra y sale un aviso grande.
+  Se quita en la pantalla FAMILIA o en la app de la familia, para el banco.
 - Avisos de medicinas a pantalla completa, con SÍ («ya me la he tomado») y AVÍSAME LUEGO, y aviso suave después de una llamada.
 - Cámara de 2 botones y LUPA para leer letra pequeña, de 2× a 6× con luz.
 - Radio de 4 emisoras con un solo toque.
@@ -81,6 +83,7 @@ son públicas: no pongas en ellas tu correo, tu teléfono ni datos de tu familia
 - Medicinas con su hora.
 - Botones de su pantalla (radio, banco, WhatsApp) con vista previa en directo.
 - Llamadas: manos libres, bloqueo de desconocidos, «espera al médico» y palabra secreta contra estafas.
+  También el bloqueo de tarjetas en las páginas (se puede quitar para el banco).
 - Control a distancia: vincular la app con su móvil y, desde ella, abrir, ocultar o mostrar apps,
   añadir o quitar botones de su pantalla (una app o una web) y actualizar la lista de apps.
 
@@ -409,6 +412,8 @@ contando qué móviles usáis y qué ves en pantalla (sin pegar la clave, correo
 - «¿Dónde estoy?» usa el Geocoder de Android (en la mayoría de móviles lo resuelve Google, que recibe su posición).
 - Si reconoce una frase sobre una caída, encontrarse mal, haberse perdido o una estafa, solo se envía el tipo de aviso,
   y la base de datos de la familia guarda una frase fija, nunca sus palabras.
+- Si escribe un número de tarjeta en una página, el número no se guarda ni se envía. Si la nube está conectada,
+  la familia recibe un aviso de estafa con otra frase fija, sin ningún dígito.
 - `.env`, las claves de firma y las fotos de la familia están en `.gitignore`.
 
 ## Licencia

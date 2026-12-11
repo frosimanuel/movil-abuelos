@@ -45,10 +45,16 @@ struct PhoneTab: View {
                 TextField("Palabra secreta", text: store.binding(\.secretFamilyWord, column: "secret_family_word"))
                     .textInputAutocapitalization(.characters)
                     .autocorrectionDisabled()
+                Toggle(isOn: Binding(
+                    get: { store.currentElder.blockCardEntry ?? true },
+                    set: { store.setBlockCardEntry($0) }
+                )) {
+                    Label("Bloquear números de tarjeta en las páginas", systemImage: "creditcard.fill")
+                }
             } header: {
                 Text("Contra estafas")
             } footer: {
-                Text("Si le llama un número que no está en sus contactos, su móvil le recuerda que pida esta palabra. Quien no la sepa, no es de la familia.")
+                Text("Si le llama un número que no está en sus contactos, su móvil le recuerda que pida esta palabra. Quien no la sepa, no es de la familia. El bloqueo de tarjetas borra el número si lo escribe o lo pega en una página. Quítalo solo para usar su banco.")
             }
 
             Section {

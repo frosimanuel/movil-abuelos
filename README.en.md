@@ -65,6 +65,8 @@ do not put your email, your phone number, or your family's details in them.
 - A full-screen phone with giant type; speakerphone when a call is answered.
 - If a family member marked “answer by itself” («descolgar solo») calls, the phone announces them out loud and picks up.
 - Optional blocking of unknown and hidden numbers, with “wait for the doctor” («espera al médico»: 3 hours with blocking off).
+- On the phone's web pages, a payment-card number that is typed or pasted is cleared and a large warning is shown.
+  The family can turn this off for the bank, on the FAMILIA screen or in the family app.
 - Full-screen medicine reminders, with SÍ (“I've taken it”, «ya me la he tomado») and AVÍSAME LUEGO (remind me later), and a gentle reminder after a call.
 - A two-button camera and LUPA (magnifier) for small print, from 2× to 6×, with a light.
 - A four-station radio, one tap each.
@@ -78,6 +80,7 @@ do not put your email, your phone number, or your family's details in them.
 - Medicines and the time of each one.
 - The buttons on their home screen (radio, bank, WhatsApp), with a live preview.
 - Calls: speakerphone, blocking unknown numbers, “wait for the doctor”, and a secret word against scams.
+  Also the block on card numbers in web pages (it can be turned off for the bank).
 - Remote control: link the app to their phone and, from the app, open, hide, or show apps,
   add or remove buttons on their screen (an app or a web page), and refresh the app list.
 
@@ -389,6 +392,8 @@ saying which phones you use and what you see on screen (do not paste the key, em
 - “¿Dónde estoy?” (“Where am I?”) uses Android's Geocoder (on most phones Google resolves it, and Google receives the position).
 - If it recognizes a phrase about a fall, feeling ill, being lost, or a scam, only the kind of alert is sent,
   and the family's database stores a fixed sentence, never their words.
+- If a card number is typed into a web page, the number is not stored or sent. When the cloud is connected,
+  the family gets a scam alert with another fixed sentence, and no digits.
 - `.env`, the signing keys, and the family's photos are in `.gitignore`.
 
 ## License

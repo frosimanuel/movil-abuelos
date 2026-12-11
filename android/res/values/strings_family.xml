@@ -74,6 +74,7 @@
     <string name="family_toggle_bank">Botón MI BANCO en inicio</string>
     <string name="family_toggle_radio">Botón RADIO en inicio</string>
     <string name="family_toggle_quiet">Silencio 1 hora (misa o médico)</string>
+    <string name="family_toggle_cards">Bloquear tarjetas en las páginas</string>
     <string name="family_toggle_state">%1$s: %2$s</string>
     <string name="family_yes">sí</string>
     <string name="family_no">no</string>

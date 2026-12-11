@@ -69,6 +69,8 @@ final class Models {
         boolean showWhatsappTile = true;
         boolean autoSpeakerphone = true;
         boolean blockUnknownCallers = true;
+        /** Clear a payment-card number typed into a page on her phone. On unless the family turns it off. */
+        boolean blockCardEntry = true;
         /** Epoch ms until which unknown callers are let through; 0 = closed. */
         long doctorWindowUntil;
 
@@ -127,6 +129,7 @@ final class Models {
             o.put("show_whatsapp_tile", showWhatsappTile);
             o.put("auto_speakerphone", autoSpeakerphone);
             o.put("block_unknown_callers", blockUnknownCallers);
+            o.put("block_card_entry", blockCardEntry);
             o.put("doctor_window_until", doctorWindowUntil);
             o.put("battery_percent", batteryPercent);
             o.put("is_charging", isCharging);
@@ -156,6 +159,7 @@ final class Models {
             e.showWhatsappTile = o.optBoolean("show_whatsapp_tile", true);
             e.autoSpeakerphone = o.optBoolean("auto_speakerphone", true);
             e.blockUnknownCallers = o.optBoolean("block_unknown_callers", true);
+            e.blockCardEntry = o.optBoolean("block_card_entry", true);
             e.doctorWindowUntil = o.optLong("doctor_window_until", 0);
             e.batteryPercent = o.optInt("battery_percent", 100);
             e.isCharging = o.optBoolean("is_charging", false);

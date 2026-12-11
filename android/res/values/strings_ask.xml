@@ -42,4 +42,8 @@
     <string name="web_bad_link_2">NO SE ABRE</string>
     <string name="web_bad_link_s1">Avisa a tu familia</string>
     <string name="web_bad_link_s2">para que lo arregle.</string>
+    <!-- Card number typed or pasted into a page. Spoken out loud by the warning sheet. -->
+    <string name="web_card_title">NO PONGAS TU TARJETA</string>
+    <string name="web_card_body">Esto puede ser una estafa. Llama a tu familia.</string>
+    <string name="web_card_ok">ENTENDIDO</string>
 </resources>

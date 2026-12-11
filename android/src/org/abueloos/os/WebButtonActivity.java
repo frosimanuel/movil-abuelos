@@ -4,8 +4,11 @@ import android.app.Activity;
 import android.graphics.drawable.GradientDrawable;
 import android.net.Uri;
 import android.os.Bundle;
+import android.os.SystemClock;
+import android.util.Log;
 import android.view.Gravity;
 import android.view.View;
+import android.webkit.JavascriptInterface;
 import android.webkit.WebResourceError;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebSettings;
@@ -15,6 +18,9 @@ import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 import android.widget.Space;
 import android.widget.TextView;
+
+import org.json.JSONException;
+import org.json.JSONObject;
 
 import java.util.Locale;
 
@@ -40,10 +46,57 @@ public class WebButtonActivity extends Activity {
     private static final float TITLE_SLACK = 0.95f;
     /** First HTTP status that is an error page rather than the family's page. */
     private static final int HTTP_ERROR_MIN = 400;
+    /** Name of the object the page calls. It only answers yes or no; the digits stay in the page. */
+    private static final String CARD_BRIDGE = "AbueloTarjeta";
+    /** A page that puts the number back must not stack a new warning on top of the one she is reading. */
+    private static final long CARD_NOTICE_QUIET_MS = 2000L;
+    /** Same gap as elder_alert_raise: one card warning to the family every 10 minutes. */
+    private static final long CARD_ALERT_GAP_MS = 10L * 60L * 1000L;
+    private static long lastCardAlertMs;
+
+    /**
+     * Watches fields for a typed or pasted card number. Idempotent. The check itself is
+     * {@link CardNumberRules}, on the Java side, so the page never receives the rule.
+     */
+    private static final String CARD_GUARD_JS = "(function(){"
+            + "if(window.__abueloTarjeta)return;"
+            + "if(!document||!document.addEventListener)return;"
+            + "function campo(el){return !!el&&(el.tagName==='INPUT'||el.tagName==='TEXTAREA');}"
+            + "function revisar(el){"
+            + "if(!campo(el)||el.getAttribute('data-abuelo-limpiando')==='1')return;"
+            + "var v=el.value||'';"
+            + "if(!v)return;"
+            + "var malo=false;"
+            + "try{malo=!!AbueloTarjeta.revisar(v);}catch(e){return;}"
+            + "if(!malo)return;"
+            + "el.setAttribute('data-abuelo-limpiando','1');"
+            + "el.value='';"
+            + "try{el.dispatchEvent(new Event('input',{bubbles:true}));}catch(e){}"
+            + "try{el.dispatchEvent(new Event('change',{bubbles:true}));}catch(e){}"
+            + "el.removeAttribute('data-abuelo-limpiando');"
+            + "}"
+            + "function barrer(){"
+            + "var list=document.querySelectorAll('input,textarea');"
+            + "for(var i=0;i<list.length;i++)revisar(list[i]);"
+            + "}"
+            + "window.__abueloRevisar=barrer;"
+            + "document.addEventListener('input',function(e){revisar(e.target);},true);"
+            + "document.addEventListener('change',function(e){revisar(e.target);},true);"
+            + "document.addEventListener('focusout',function(e){revisar(e.target);},true);"
+            + "document.addEventListener('paste',function(e){"
+            + "var t=e.target;setTimeout(function(){revisar(t);},0);"
+            + "},true);"
+            + "setTimeout(barrer,500);setTimeout(barrer,1600);"
+            + "window.__abueloTarjeta=true;"
+            + "})();";
 
     private WebView web;
     private View offline;
     private String url;
+    /** The card warning is on screen: do not open a second one. */
+    private boolean cardNotice;
+    /** Until this uptime, clear a card that comes back but do not speak the warning again. */
+    private long cardQuietUntil;
 
     @Override
     protected void onCreate(Bundle state) {
@@ -120,11 +173,22 @@ public class WebButtonActivity extends Activity {
         s.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
         s.setTextZoom(TEXT_ZOOM_PERCENT);
         s.setSupportMultipleWindows(false);
+        w.addJavascriptInterface(new CardBridge(this), CARD_BRIDGE);
         w.setWebViewClient(new WebViewClient() {
             @Override
             public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
                 // https links load here; anything else (tel:, intent:, http:) is ignored.
                 return !isHttps(request.getUrl().toString());
+            }
+
+            @Override
+            public void onPageStarted(WebView view, String pageUrl, android.graphics.Bitmap favicon) {
+                injectCardGuard(view);
+            }
+
+            @Override
+            public void onPageFinished(WebView view, String pageUrl) {
+                injectCardGuard(view);
             }
 
             @Override
@@ -226,6 +290,79 @@ public class WebButtonActivity extends Activity {
         }
     }
 
+    /** Puts the field watcher back. No-op while the family has turned the block off. */
+    private void injectCardGuard(WebView view) {
+        if (view == null || !AbueloStore.blockCardEntry(this)) return;
+        view.evaluateJavascript(CARD_GUARD_JS, null);
+    }
+
+    /**
+     * A card number was in a field. The page already cleared it. Show the big warning and, if the
+     * cloud is connected, tell the family with the existing scam alert. The digits are not kept.
+     */
+    private void onCardBlocked() {
+        if (isFinishing() || isDestroyed()) return;
+        if (!AbueloStore.blockCardEntry(this)) return;
+        long now = SystemClock.uptimeMillis();
+        if (cardNotice || now < cardQuietUntil) return;
+        cardNotice = true;
+        Sheet.error(this, R.drawable.ic_shield, getString(R.string.web_card_title),
+                getString(R.string.web_card_body), getString(R.string.web_card_ok), R.drawable.ic_check,
+                () -> {
+                    cardNotice = false;
+                    cardQuietUntil = SystemClock.uptimeMillis() + CARD_NOTICE_QUIET_MS;
+                    if (web != null) {
+                        web.evaluateJavascript("try{window.__abueloRevisar&&window.__abueloRevisar();}catch(e){}",
+                                null);
+                    }
+                });
+        notifyFamily();
+    }
+
+    /** elder_alert_raise, kind estafa, serious: the fixed sentence for a blocked card (migration 013). */
+    private void notifyFamily() {
+        if (!CloudApi.isConfigured(this)) return;
+        long now = System.currentTimeMillis();
+        if (now - lastCardAlertMs < CARD_ALERT_GAP_MS) return;
+        lastCardAlertMs = now;
+        final android.content.Context app = getApplicationContext();
+        new Thread(() -> {
+            try {
+                JSONObject body = new JSONObject()
+                        .put("p_elder_id", AbueloStore.elderId(app))
+                        .put("p_kind", "estafa")
+                        .put("p_serious", true);
+                CloudApi.Response r = CloudApi.rest(app, "POST", "rpc/elder_alert_raise", body.toString(), null);
+                Log.i(CloudApi.TAG, "card alert -> HTTP " + r.code);
+            } catch (JSONException e) {
+                Log.w(CloudApi.TAG, "card alert not sent");
+            }
+        }, "card-alert").start();
+    }
+
+    /**
+     * The page asks, for one field, whether to clear it. Only public methods with the annotation
+     * are visible to the page. The text is not stored, logged or sent.
+     */
+    public static final class CardBridge {
+        private final WebButtonActivity activity;
+
+        CardBridge(WebButtonActivity activity) {
+            this.activity = activity;
+        }
+
+        @JavascriptInterface
+        public boolean revisar(String value) {
+            if (activity.isFinishing()) return false;
+            if (!AbueloStore.blockCardEntry(activity)) return false;
+            if (value == null || value.isEmpty()) return false;
+            if (value.length() > 8000) value = value.substring(0, 8000);
+            if (!CardNumberRules.containsCardNumber(value)) return false;
+            activity.runOnUiThread(activity::onCardBlocked);
+            return true;
+        }
+    }
+
     static boolean isHttps(String url) {
         if (url == null) return false;
         Uri u = Uri.parse(url);
@@ -249,13 +386,17 @@ public class WebButtonActivity extends Activity {
     @Override
     protected void onResume() {
         super.onResume();
-        if (web != null) web.onResume();
+        if (web != null) {
+            web.onResume();
+            injectCardGuard(web);
+        }
     }
 
     @Override
     protected void onDestroy() {
         if (web != null) {
             web.stopLoading();
+            web.removeJavascriptInterface(CARD_BRIDGE);
             web.destroy();
             web = null;
         }

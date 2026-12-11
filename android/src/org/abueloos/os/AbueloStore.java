@@ -155,6 +155,18 @@ public final class AbueloStore {
         prefs(c).edit().putLong("doctor_window_until", until).apply();
     }
 
+    /**
+     * Payment-card numbers typed into the phone's own web pages are cleared. On unless the family
+     * turns it off (a real visit to the bank). The family app's column is block_card_entry.
+     */
+    public static boolean blockCardEntry(Context c) {
+        return prefs(c).getBoolean("block_card_entry", true);
+    }
+
+    public static void setBlockCardEntry(Context c, boolean enabled) {
+        prefs(c).edit().putBoolean("block_card_entry", enabled).apply();
+    }
+
     /** From AbueloOS Familia: "Bloquear desconocidos" and the doctor window end (0 = closed). */
     public static void setCallFirewall(Context c, boolean blockUnknown, long doctorWindowUntilMs) {
         prefs(c).edit()

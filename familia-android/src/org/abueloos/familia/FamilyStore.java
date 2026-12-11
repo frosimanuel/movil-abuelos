@@ -317,8 +317,8 @@ final class FamilyStore {
     /**
      * Changes one setting of grandparent elderId (the one the screen was built for, never "whoever
      * is selected now", so a stale screen cannot write to another grandparent). Known columns: name, secret_family_word,
-     * show_radio_tile, show_bank_tile, show_whatsapp_tile, auto_speakerphone, block_unknown_callers
-     * (sent to the cloud), phone, device_name (only on this device). Any other column is kept in
+     * show_radio_tile, show_bank_tile, show_whatsapp_tile, auto_speakerphone, block_unknown_callers,
+     * block_card_entry (sent to the cloud), phone, device_name (only on this device). Any other column is kept in
      * Elder.extras and sent to the cloud as is. Sending waits 0.9 s after the last change.
      */
     void setElderField(String elderId, String column, Object value) {
@@ -335,6 +335,7 @@ final class FamilyStore {
             case "show_whatsapp_tile": e.showWhatsappTile = Boolean.TRUE.equals(value); break;
             case "auto_speakerphone": e.autoSpeakerphone = Boolean.TRUE.equals(value); break;
             case "block_unknown_callers": e.blockUnknownCallers = Boolean.TRUE.equals(value); break;
+            case "block_card_entry": e.blockCardEntry = Boolean.TRUE.equals(value); break;
             default:
                 try {
                     e.extras.put(column, v);
@@ -1320,6 +1321,7 @@ final class FamilyStore {
         if (has(row, "show_whatsapp_tile", blocked)) e.showWhatsappTile = row.optBoolean("show_whatsapp_tile", e.showWhatsappTile);
         if (has(row, "auto_speakerphone", blocked)) e.autoSpeakerphone = row.optBoolean("auto_speakerphone", e.autoSpeakerphone);
         if (has(row, "block_unknown_callers", blocked)) e.blockUnknownCallers = row.optBoolean("block_unknown_callers", e.blockUnknownCallers);
+        if (has(row, "block_card_entry", blocked)) e.blockCardEntry = row.optBoolean("block_card_entry", e.blockCardEntry);
         if (!blocked.contains("doctor_window_until")) {
             e.doctorWindowUntil = row.isNull("doctor_window_until") ? 0
                     : Models.parseTimestamp(row.optString("doctor_window_until", ""));

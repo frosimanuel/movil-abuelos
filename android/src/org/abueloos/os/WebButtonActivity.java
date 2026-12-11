@@ -5,7 +5,6 @@ import android.graphics.drawable.GradientDrawable;
 import android.net.Uri;
 import android.os.Bundle;
 import android.os.SystemClock;
-import android.util.Log;
 import android.view.Gravity;
 import android.view.View;
 import android.webkit.JavascriptInterface;
@@ -18,9 +17,6 @@ import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 import android.widget.Space;
 import android.widget.TextView;
-
-import org.json.JSONException;
-import org.json.JSONObject;
 
 import java.util.Locale;
 
@@ -50,9 +46,6 @@ public class WebButtonActivity extends Activity {
     private static final String CARD_BRIDGE = "AbueloTarjeta";
     /** A page that puts the number back must not stack a new warning on top of the one she is reading. */
     private static final long CARD_NOTICE_QUIET_MS = 2000L;
-    /** Same gap as elder_alert_raise: one card warning to the family every 10 minutes. */
-    private static final long CARD_ALERT_GAP_MS = 10L * 60L * 1000L;
-    private static long lastCardAlertMs;
 
     /**
      * Watches fields for a typed or pasted card number. Idempotent. The check itself is
@@ -296,10 +289,7 @@ public class WebButtonActivity extends Activity {
         view.evaluateJavascript(CARD_GUARD_JS, null);
     }
 
-    /**
-     * A card number was in a field. The page already cleared it. Show the big warning and, if the
-     * cloud is connected, tell the family with the existing scam alert. The digits are not kept.
-     */
+    /** A card number was in a field. The page already cleared it. The digits are not kept. */
     private void onCardBlocked() {
         if (isFinishing() || isDestroyed()) return;
         if (!AbueloStore.blockCardEntry(this)) return;
@@ -316,28 +306,6 @@ public class WebButtonActivity extends Activity {
                                 null);
                     }
                 });
-        notifyFamily();
-    }
-
-    /** elder_alert_raise, kind estafa, serious: the fixed sentence for a blocked card (migration 013). */
-    private void notifyFamily() {
-        if (!CloudApi.isConfigured(this)) return;
-        long now = System.currentTimeMillis();
-        if (now - lastCardAlertMs < CARD_ALERT_GAP_MS) return;
-        lastCardAlertMs = now;
-        final android.content.Context app = getApplicationContext();
-        new Thread(() -> {
-            try {
-                JSONObject body = new JSONObject()
-                        .put("p_elder_id", AbueloStore.elderId(app))
-                        .put("p_kind", "estafa")
-                        .put("p_serious", true);
-                CloudApi.Response r = CloudApi.rest(app, "POST", "rpc/elder_alert_raise", body.toString(), null);
-                Log.i(CloudApi.TAG, "card alert -> HTTP " + r.code);
-            } catch (JSONException e) {
-                Log.w(CloudApi.TAG, "card alert not sent");
-            }
-        }, "card-alert").start();
     }
 
     /**

@@ -157,7 +157,7 @@ public final class AbueloStore {
 
     /**
      * Payment-card numbers typed into the phone's own web pages are cleared. On unless the family
-     * turns it off (a real visit to the bank). The family app's column is block_card_entry.
+     * turns it off on the FAMILIA screen (a real visit to the bank).
      */
     public static boolean blockCardEntry(Context c) {
         return prefs(c).getBoolean("block_card_entry", true);

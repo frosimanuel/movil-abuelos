@@ -65,8 +65,6 @@ são públicas: não ponhas nelas o teu correio, o teu telefone nem dados da tua
 - Telefone em ecrã inteiro, com letra gigante; alta-voz ao atender.
 - Se ligar alguém da família marcado como «atender sozinho» («descolgar solo»), anuncia-o em voz alta e atende.
 - Bloqueio opcional de números desconhecidos e ocultos, com «esperar pelo médico» («espera al médico»: 3 h sem bloqueio).
-- Nas páginas web do telemóvel dele, um número de cartão escrito ou colado é apagado e aparece um aviso grande.
-  A família pode desligá-lo para o banco, no ecrã FAMILIA ou na app da família.
 - Avisos de medicamentos em ecrã inteiro, com SÍ («já tomei», «ya me la he tomado») e AVÍSAME LUEGO (avisa-me depois), e um aviso suave depois de uma chamada.
 - Câmara de 2 botões e LUPA (lupa) para ler letra pequena, de 2× a 6×, com luz.
 - Rádio de 4 estações, um toque cada.
@@ -80,7 +78,6 @@ são públicas: não ponhas nelas o teu correio, o teu telefone nem dados da tua
 - Medicamentos e a hora de cada um.
 - Os botões do ecrã dele (rádio, banco, WhatsApp), com pré-visualização ao vivo.
 - Chamadas: alta-voz, bloqueio de desconhecidos, «esperar pelo médico» e uma palavra secreta contra burlas.
-  Também o bloqueio de números de cartão nas páginas (pode desligar-se para o banco).
 - Controlo à distância: ligar a app ao telemóvel dele e, a partir dela, abrir, ocultar ou mostrar apps,
   acrescentar ou tirar botões do ecrã dele (uma app ou uma página web) e atualizar a lista de apps.
 
@@ -392,8 +389,6 @@ a contar que telemóveis usam e o que vês no ecrã (sem colar a chave, correios
 - «¿Dónde estoy?» («Onde estou?») usa o Geocoder do Android (na maioria dos telemóveis resolve-o a Google, que recebe a posição).
 - Se reconhece uma frase sobre uma queda, sentir-se mal, ter-se perdido ou uma burla, só se envia o tipo de aviso,
   e a base de dados da família guarda uma frase fixa, nunca as palavras dele.
-- Se escreve um número de cartão numa página, o número não se guarda nem se envia. Se a nuvem estiver ligada,
-  a família recebe um aviso de burla com outra frase fixa, sem nenhum dígito.
 - `.env`, as chaves de assinatura e as fotos da família estão no `.gitignore`.
 
 ## Licença

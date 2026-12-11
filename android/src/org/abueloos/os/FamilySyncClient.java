@@ -114,10 +114,6 @@ public final class FamilySyncClient {
             AbueloStore.setCallFirewall(c,
                     e.optBoolean("block_unknown_callers", false),
                     parseTimestampMs(e.isNull("doctor_window_until") ? "" : e.optString("doctor_window_until", "")));
-            // Card block (migration 013). An older cloud has no column: keep what the phone already has.
-            if (e.has("block_card_entry") && !e.isNull("block_card_entry")) {
-                AbueloStore.setBlockCardEntry(c, e.optBoolean("block_card_entry", true));
-            }
             applyHomeSettings(c, e, elderId);
 
             // 4. Pull remote contacts. An empty answer keeps the phone's list while the cloud has

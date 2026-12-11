@@ -65,8 +65,6 @@ sont publiques : n'y mets pas ton adresse, ton téléphone ni les données de ta
 - Un téléphone en plein écran, en très gros caractères ; haut-parleur en décrochant.
 - Si quelqu'un de la famille marqué « décrocher tout seul » (« descolgar solo ») appelle, le téléphone l'annonce à voix haute et décroche.
 - Blocage facultatif des numéros inconnus et masqués, avec « attendre le médecin » (« espera al médico » : 3 h sans blocage).
-- Sur les pages web de son téléphone, un numéro de carte tapé ou collé est effacé et un grand avertissement s'affiche.
-  La famille peut l'enlever pour la banque, sur l'écran FAMILIA ou dans l'app de la famille.
 - Des alertes de médicaments en plein écran, avec SÍ (« je l'ai pris », « ya me la he tomado ») et AVÍSAME LUEGO (préviens-moi plus tard), et un rappel doux après un appel.
 - Un appareil photo à 2 boutons et LUPA (loupe) pour lire les petits caractères, de 2× à 6×, avec une lumière.
 - Une radio de 4 stations, une touche chacune.
@@ -80,7 +78,6 @@ sont publiques : n'y mets pas ton adresse, ton téléphone ni les données de ta
 - Les médicaments et leur heure.
 - Les boutons de son écran (radio, banque, WhatsApp), avec un aperçu en direct.
 - Les appels : haut-parleur, blocage des inconnus, « attendre le médecin » et un mot secret contre les arnaques.
-  Aussi le blocage des numéros de carte dans les pages (on peut l'enlever pour la banque).
 - Le contrôle à distance : lier l'app à son téléphone et, depuis l'app, ouvrir, cacher ou montrer des apps,
   ajouter ou retirer des boutons de son écran (une app ou une page web) et mettre à jour la liste des apps.
 
@@ -392,8 +389,6 @@ en disant quels téléphones vous utilisez et ce que tu vois à l'écran (sans c
 - « ¿Dónde estoy? » (« Où suis-je ? ») utilise le Geocoder d'Android (sur la plupart des téléphones, c'est Google qui le résout, et Google reçoit la position).
 - S'il reconnaît une phrase sur une chute, un malaise, s'être perdu ou une arnaque, seul le type d'alerte est envoyé,
   et la base de la famille garde une phrase fixe, jamais ses mots.
-- Si un numéro de carte est écrit dans une page, le numéro n'est ni gardé ni envoyé. Si le nuage est connecté,
-  la famille reçoit une alerte d'arnaque avec une autre phrase fixe, sans aucun chiffre.
 - `.env`, les clés de signature et les photos de la famille sont dans `.gitignore`.
 
 ## Licence

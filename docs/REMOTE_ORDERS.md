@@ -69,16 +69,11 @@ de datos guarda una de estas frases fijas:
 | `salud` | sí | Ha dicho en su móvil que se encuentra muy mal. |
 | `salud` | no | Ha dicho en su móvil que se encuentra mal. |
 | `perdido` | | Ha dicho en su móvil que se ha perdido. |
-| `estafa` | no | Ha dicho en su móvil que alguien le pide dinero o códigos. |
-| `estafa` | sí | Ha intentado escribir un número de tarjeta en una página. Se ha bloqueado. |
-
-La frase de la tarjeta (migración `013`) no incluye el número: el móvil solo envía el tipo.
-`elders.block_card_entry` (también `013`, por defecto sí) es el interruptor de la familia para
-quitar ese bloqueo, por ejemplo para entrar en el banco.
+| `estafa` | | Ha dicho en su móvil que alguien le pide dinero o códigos. |
 
 Devuelve `true` si escribió el aviso y `false` si esa misma frase ya se escribió para ese mayor en
 los últimos 10 minutos. Un tipo desconocido da el error `22023`; un mayor de otra familia, `42501`.
-Como mucho, 7 frases fijas por mayor cada 10 minutos.
+Como mucho, 6 frases fijas por mayor cada 10 minutos.
 
 ## 2. Firma de las órdenes
 

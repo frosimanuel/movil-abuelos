@@ -31,12 +31,9 @@ struct ElderProfile: Identifiable, Codable, Equatable {
     var hasLiveLocation: Bool?
     /// True until real telemetry from the phone has been received.
     var telemetryIsSample: Bool
-    /// Home screen settings of migration 012 (nil: the cloud has no such columns). Optional, so
-    /// data saved by older versions still loads.
+    /// Home screen settings of migration 012 (nil: the cloud has no such columns). Optional and
+    /// last, so data saved by older versions still loads.
     var homeV2: HomeV2Settings? = nil
-    /// Card numbers typed into her web pages are cleared (migration 013). Nil means on, so a
-    /// profile saved by an older version stays protected.
-    var blockCardEntry: Bool? = true
 
     var morningCheckinDone: Bool { morningCheckinDate == FamilyStore.todayString() }
     var doctorWindowOpen: Bool { (doctorWindowUntil ?? .distantPast) > Date() }
@@ -267,13 +264,6 @@ final class FamilyStore: ObservableObject {
     }
 
     // MARK: Elder settings (debounced, only the changed columns)
-
-    /// The page card-number block. Missing (an older saved profile) means it stays on.
-    func setBlockCardEntry(_ on: Bool) {
-        let i = currentElderIndex
-        elders[i].blockCardEntry = on
-        queueElderField(elders[i].id, column: "block_card_entry", value: on)
-    }
 
     /// A binding to one setting of the selected grandparent. Writes go straight into
     /// `elders` and only `column` is sent to the cloud, after a short pause.
@@ -843,9 +833,6 @@ final class FamilyStore: ObservableObject {
             take("show_whatsapp_tile", \.showWhatsappTile)
             take("auto_speakerphone", \.autoSpeakerphone)
             take("block_unknown_callers", \.blockUnknownCallers)
-            if pending["block_card_entry"] == nil, let cards = row["block_card_entry"] as? Bool {
-                elders[i].blockCardEntry = cards
-            }
             if pending["doctor_window_until"] == nil {
                 elders[i].doctorWindowUntil = (row["doctor_window_until"] as? String).flatMap(Self.parseDate)
             }

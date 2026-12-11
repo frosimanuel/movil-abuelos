@@ -34,9 +34,6 @@ import android.widget.ScrollView;
 import android.widget.TextView;
 import android.widget.Toast;
 
-import org.json.JSONException;
-import org.json.JSONObject;
-
 import java.text.Collator;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
@@ -730,12 +727,8 @@ public class FamilyActivity extends Activity {
             AbueloCoreService.enforceSafeState(this, "family_toggle");
         });
         boolean cardsOn = AbueloStore.blockCardEntry(this);
-        addToggle(col, R.string.family_toggle_cards, cardsOn, () -> {
-            boolean next = !cardsOn;
-            AbueloStore.setBlockCardEntry(this, next);
-            // So the next sync does not put the old value back when the cloud has the column.
-            pushCardBlock(next);
-        });
+        addToggle(col, R.string.family_toggle_cards, cardsOn,
+                () -> AbueloStore.setBlockCardEntry(this, !cardsOn));
 
         addButton(col, getString(R.string.family_test_reminder), () -> {
             // Shows the screen with a sample medicine; it is not saved, armed or sent to the family.
@@ -764,26 +757,6 @@ public class FamilyActivity extends Activity {
         if (AbueloDeviceAdminReceiver.isDeviceOwner(this)) {
             addButton(col, getString(R.string.family_release), this::confirmRelease);
         }
-    }
-
-    /**
-     * Saves the card block on the family's cloud. A cloud without migration 013 refuses the column:
-     * the phone keeps its own value, and nothing here is logged except the HTTP status.
-     */
-    private void pushCardBlock(boolean on) {
-        if (!CloudApi.isConfigured(this)) return;
-        final Context app = getApplicationContext();
-        final String id = AbueloStore.elderId(this);
-        new Thread(() -> {
-            try {
-                String body = new JSONObject().put("block_card_entry", on).toString();
-                CloudApi.Response r = CloudApi.rest(app, "PATCH",
-                        "elders?id=eq." + CloudApi.enc(id), body, "return=minimal");
-                Log.i(TAG, "card block -> HTTP " + r.code);
-            } catch (JSONException e) {
-                Log.w(TAG, "card block not saved");
-            }
-        }, "card-block").start();
     }
 
     private void addToggle(LinearLayout col, int labelRes, boolean on, Runnable flip) {
